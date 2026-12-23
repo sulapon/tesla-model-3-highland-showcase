@@ -1,0 +1,103 @@
+units("mm")
+# Tesla Model 3 Highland Long Range — public-dimension visual reconstruction
+# Z up, front +X. Official envelope: 4720 x 1848 x 1442, wheelbase 2875.
+
+# Main lower body: true 4720 mm side silhouette, hollow 18 mm visual shell.
+_body_profile = [(-2360,310),(-2360,865),(-2320,975),(-2050,1030),(-1500,1070),(-500,1080),(450,1050),(1050,990),(1700,900),(2200,770),(2340,660),(2360,510),(2360,300),(2240,245),(1450,225),(0,220),(-1500,230),(-2200,260)]
+_arch = cyl(395,500,segs=64,axis=y)
+_door_cut_f = box(1030,190,670) | bevel(all,55,segs=3) | move(480,880,690)
+_door_cut_r = box(1130,190,670) | bevel(all,55,segs=3) | move(-650,880,690)
+body = extrude2d(_body_profile,-924,924) | rot(90,0,0) | bevel(all,34,segs=3) | shell(18,open_top=false) | cut(_arch,at=[(1492,800,334),(1492,-800,334),(-1383,800,334),(-1383,-800,334)]) | cut(_door_cut_f,at=[(0,0,0),(0,-1760,0)]) | cut(_door_cut_r,at=[(0,0,0),(0,-1760,0)]) | cut(box(2450,1590,260) | move(-230,0,1080)) | mat("paint",color=(0.82,0.86,0.90),metallic=0.72,roughness=0.22)
+
+# Hood and rear deck are independent animated panels.
+hood = box(1370,1510,20) | bevel(all,70,segs=4) | rot(0,10,0) | move(1560,0,900) | mat("paint",color=(0.82,0.86,0.90),metallic=0.72,roughness=0.22)
+trunk_lid = box(720,1510,22) | bevel(all,65,segs=4) | rot(0,-7,0) | move(-1970,0,990) | mat("paint",color=(0.82,0.86,0.90),metallic=0.72,roughness=0.22)
+front_bumper = box(250,1740,350) | bevel(all,95,segs=5) | move(2220,0,475) | mat("paint",color=(0.82,0.86,0.90),metallic=0.72,roughness=0.22) | cut(box(85,900,120) | bevel(all,30,segs=3) | move(2340,0,385))
+rear_bumper = box(240,1750,360) | bevel(all,90,segs=5) | move(-2220,0,490) | mat("paint",color=(0.82,0.86,0.90),metallic=0.72,roughness=0.22)
+front_intake = box(32,850,105) | bevel(all,25,segs=3) | move(2340,0,390) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34)
+rear_diffuser = box(300,1350,90) | bevel(all,35,segs=3) | move(-2190,0,255) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34)
+underbody_aero = box(3450,1580,28) | bevel(all,60,segs=3) | move(-20,0,225) | mat("aero",color=(0.025,0.030,0.036),roughness=0.72)
+
+# Fixed panoramic glass, windshield, rear screen and structural pillars.
+roof_glass = box(850,1270,18) | bevel(all,120,segs=5) | move(-150,0,1433) | mat("glass",color=(0.12,0.22,0.28),metallic=0.05,roughness=0.12,alpha=0.34,transmission=0.72)
+windshield = box(760,1390,14) | bevel(all,50,segs=4) | rot(0,35,0) | move(590,0,1210) | mat("glass",color=(0.12,0.22,0.28),metallic=0.05,roughness=0.12,alpha=0.34,transmission=0.72)
+rear_glass = box(1200,1360,14) | bevel(all,55,segs=4) | rot(0,20,0) | move(-1110,0,1210) | mat("glass",color=(0.12,0.22,0.28),metallic=0.05,roughness=0.12,alpha=0.34,transmission=0.72)
+_pillar_set = [tube([(900,755,1000),(300,640,1400)],r=31),tube([(900,-755,1000),(300,-640,1400)],r=31),tube([(-160,735,1020),(-160,650,1410)],r=32),tube([(-160,-735,1020),(-160,-650,1410)],r=32),tube([(-1660,750,1010),(-560,640,1400)],r=38),tube([(-1660,-750,1010),(-560,-640,1400)],r=38),tube([(300,640,1400),(-560,640,1400)],r=28),tube([(300,-640,1400),(-560,-640,1400)],r=28)]
+pillars = _pillar_set | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34)
+
+# Four doors, each includes outer panel, frame, glass, flush handle and interior trim.
+_df_panel = extrude2d([(20,430),(1010,430),(1010,900),(870,1000),(40,1000),(-20,930)],-929,-879) | rot(90,0,0) | bevel(all,28,segs=3) | cut(_arch | move(1492,900,334)) | mat("paint",color=(0.82,0.86,0.90),metallic=0.72,roughness=0.22)
+_df_frame = extrude2d([(35,1020),(885,1020),(295,1410),(-320,1410)],-918,-906,holes=[[(75,1052),(820,1052),(280,1372),(-260,1372)]]) | rot(90,0,0) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34)
+_df_glass = extrude2d([(75,1052),(820,1052),(280,1372),(-260,1372)],-904,-896) | rot(90,0,0) | mat("glass",color=(0.12,0.22,0.28),metallic=0.05,roughness=0.12,alpha=0.34,transmission=0.72)
+_df_handle = box(150,15,25) | bevel(all,10,segs=3) | move(130,935,935) | mat("alloy",color=(0.55,0.60,0.66),metallic=0.94,roughness=0.22)
+_df_card = box(770,35,360) | bevel(all,65,segs=4) | move(460,858,710) | mat("interior",color=(0.055,0.060,0.067),roughness=0.72)
+door_fl = _df_panel | add(_df_frame) | add(_df_glass) | add(_df_handle) | add(_df_card)
+door_fr = (_df_panel | scale(1,-1,1)) | add(_df_frame | scale(1,-1,1)) | add(_df_glass | scale(1,-1,1)) | add(_df_handle | scale(1,-1,1)) | add(_df_card | scale(1,-1,1))
+_dr_panel = extrude2d([(-1220,430),(-70,430),(-40,1000),(-1100,1000),(-1260,900)],-929,-879) | rot(90,0,0) | bevel(all,28,segs=3) | cut(_arch | move(-1383,900,334)) | mat("paint",color=(0.82,0.86,0.90),metallic=0.72,roughness=0.22)
+_dr_frame = extrude2d([(-1210,1020),(-60,1020),(-140,1405),(-590,1405)],-918,-906,holes=[[(-1170,1052),(-95,1052),(-155,1370),(-565,1370)]]) | rot(90,0,0) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34)
+_dr_glass = extrude2d([(-1170,1052),(-95,1052),(-155,1370),(-565,1370)],-904,-896) | rot(90,0,0) | mat("glass",color=(0.12,0.22,0.28),metallic=0.05,roughness=0.12,alpha=0.34,transmission=0.72)
+_dr_handle = box(145,15,25) | bevel(all,10,segs=3) | move(-1020,935,930) | mat("alloy",color=(0.55,0.60,0.66),metallic=0.94,roughness=0.22)
+_dr_card = box(840,35,350) | bevel(all,60,segs=4) | move(-660,858,710) | mat("interior",color=(0.055,0.060,0.067),roughness=0.72)
+door_rl = _dr_panel | add(_dr_frame) | add(_dr_glass) | add(_dr_handle) | add(_dr_card)
+door_rr = (_dr_panel | scale(1,-1,1)) | add(_dr_frame | scale(1,-1,1)) | add(_dr_glass | scale(1,-1,1)) | add(_dr_handle | scale(1,-1,1)) | add(_dr_card | scale(1,-1,1))
+
+# Mirror envelope reaches official 2089 mm overall width.
+_mirror_l = sphere(100,segs=32,rings=16) | scale(1.25,0.85,0.62) | move(650,959.5,1070) | mat("paint",color=(0.82,0.86,0.90),metallic=0.72,roughness=0.22)
+_mirror_stem_l = tube([(650,840,1030),(650,930,1060)],r=24) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34)
+mirror_left = _mirror_l | add(_mirror_stem_l) | add(box(95,8,65) | bevel(all,18,segs=3) | move(640,1040,1070) | mat("glass",color=(0.12,0.22,0.28),metallic=0.05,roughness=0.12,alpha=0.34,transmission=0.72))
+mirror_right = mirror_left | scale(1,-1,1)
+
+# Highland slim light signatures.
+_head_l = box(170,510,82) | bevel(all,38,segs=5) | rot(0,-12,0) | move(2180,555,790) | mat("headlight",color=(0.72,0.88,1.0),metallic=0.25,roughness=0.16,emissive=(0.55,0.78,1.0))
+_drl_l = box(28,420,15) | bevel(all,7,segs=3) | move(2260,560,805) | mat("drl",color=(0.85,0.94,1.0),emissive=(2.2,2.5,3.0),roughness=0.15)
+headlight_left = _head_l | add(_drl_l)
+headlight_right = headlight_left | scale(1,-1,1)
+_tail_l = box(100,480,115) | bevel(all,42,segs=5) | move(-2280,570,865) | mat("taillight",color=(0.48,0.015,0.025),roughness=0.2,emissive=(1.4,0.015,0.02))
+_tail_signature = box(24,400,16) | bevel(all,7,segs=3) | move(-2330,570,875) | mat("tail_signature",color=(1.0,0.03,0.02),emissive=(2.4,0.01,0.01))
+taillight_left = _tail_l | add(_tail_signature)
+taillight_right = taillight_left | scale(1,-1,1)
+charge_port = box(18,170,145) | bevel(all,30,segs=4) | move(-2300,755,820) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34) | add(box(12,110,12) | move(-2312,755,835) | mat("charge_led",color=(0.1,0.8,0.5),emissive=(0.1,1.5,0.7)))
+
+# 235/45R18 tires: calculated OD 668.7 mm; 18 x 8.5J ET38 wheels.
+def wheel(wx,wy,wz) = (revolve([(229,-96),(275,-117.5),(320,-105),(334.35,-65),(334.35,65),(320,105),(275,117.5),(229,96),(229,-96)],segs=72) | mat("tire",color=(0.012,0.014,0.018),roughness=0.84)) | add(pipe(228.6,201,178,segs=64) | mat("alloy",color=(0.55,0.60,0.66),metallic=0.94,roughness=0.22)) | add(cyl(62,188,segs=48) | mat("alloy",color=(0.55,0.60,0.66),metallic=0.94,roughness=0.22)) | add([box(150,28,30) | bevel(all,8,segs=2) | move(122,0,0) | rot(0,0,i*36) | mat("alloy",color=(0.55,0.60,0.66),metallic=0.94,roughness=0.22) for i in range(10)]) | add(cyl(24,196,segs=32) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34)) | rot(90,0,0) | move(wx,wy,wz)
+wheel_fl = wheel(1492,792,334.35)
+wheel_fr = wheel(1492,-792,334.35)
+wheel_rl = wheel(-1383,792,334.35)
+wheel_rr = wheel(-1383,-792,334.35)
+
+def brake(wx,wy,wz,rr,hh) = (cyl(rr,hh,segs=64,axis=y) | mat("brake_disc",color=(0.38,0.41,0.44),metallic=0.92,roughness=0.34) | cut(cyl(6,hh+20,segs=10,axis=y),at=[(105*cos(2*pi*i/12),0,105*sin(2*pi*i/12)) for i in range(12)]) | move(wx,wy,wz)) | add(box(78,80,145) | bevel(all,20,segs=3) | move(wx-95,wy,wz+35) | mat("caliper",color=(0.12,0.14,0.17),metallic=0.55,roughness=0.34))
+brake_fl = brake(1492,720,334.35,160,25)
+brake_fr = brake(1492,-720,334.35,160,25)
+brake_rl = brake(-1383,720,334.35,167.5,20)
+brake_rr = brake(-1383,-720,334.35,167.5,20)
+
+# Suspension, subframes, springs and half-shafts (packaging estimated).
+def suspension(wx) = (box(330,1120,70) | bevel(all,35,segs=3) | move(wx,0,295) | mat("subframe",color=(0.15,0.17,0.20),metallic=0.8,roughness=0.4)) | add([tube([(wx-180,s*430,300),(wx,s*720,340),(wx+180,s*430,300)],r=25) | mat("suspension",color=(0.23,0.25,0.28),metallic=0.8,roughness=0.4) for s in [-1,1]]) | add([tube([(60*cos(2*pi*i/90),60*sin(2*pi*i/90),i*3) for i in range(240)],r=10) | move(wx,s*590,360) | mat("spring",color=(0.15,0.18,0.22),metallic=0.85,roughness=0.3) for s in [-1,1]]) | add([cyl(28,430,segs=24) | move(wx,s*590,540) | mat("alloy",color=(0.55,0.60,0.66),metallic=0.94,roughness=0.22) for s in [-1,1]]) | add(cyl(32,1440,segs=24,axis=y) | move(wx,0,334) | mat("alloy",color=(0.55,0.60,0.66),metallic=0.94,roughness=0.22))
+front_suspension = suspension(1492)
+rear_suspension = suspension(-1383)
+
+# Long Range dual-motor packaging. Public specs, estimated housing dimensions.
+front_drive_unit = cyl(150,470,segs=48,axis=y) | move(1492,0,350) | mat("drive",color=(0.34,0.38,0.42),metallic=0.85,roughness=0.35) | add(box(340,420,230) | bevel(all,55,segs=4) | move(1390,0,390) | mat("drive",color=(0.34,0.38,0.42),metallic=0.85,roughness=0.35))
+rear_drive_unit = cyl(175,520,segs=48,axis=y) | move(-1383,0,355) | mat("drive",color=(0.34,0.38,0.42),metallic=0.85,roughness=0.35) | add(box(420,470,260) | bevel(all,60,segs=4) | move(-1280,0,410) | mat("drive",color=(0.34,0.38,0.42),metallic=0.85,roughness=0.35))
+_battery_base = box(2800,1460,42,z0=138) | bevel(all,35,segs=3) | move(-30,0,0) | mat("battery_case",color=(0.12,0.15,0.18),metallic=0.75,roughness=0.4)
+_battery_modules = [box(610,1280,78) | bevel(all,22,segs=3) | move(980-i*665,0,222) | mat("battery_module",color=(0.20,0.29,0.34),metallic=0.62,roughness=0.38) for i in range(4)]
+battery_pack = _battery_base | add(_battery_modules) | add(box(170,250,80) | bevel(all,20,segs=3) | move(1250,0,290) | mat("service_disconnect",color=(0.95,0.28,0.03),roughness=0.4))
+hv_cabling = tube([(1250,0,290),(1480,0,290),(1600,0,350)],r=18) | add(tube([(-1250,0,290),(-1380,0,300),(-1383,0,355)],r=18)) | add(tube([(1200,-500,280),(600,-560,280),(-800,-560,280),(-1300,-300,300)],r=13)) | mat("hv_orange",color=(0.95,0.20,0.015),roughness=0.42)
+low_voltage_battery = box(250,170,180) | bevel(all,25,segs=3) | move(1760,-480,580) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34) | add(box(180,130,12) | move(1760,-480,675) | mat("battery_label",color=(0.15,0.35,0.65),roughness=0.5))
+heat_pump = box(430,380,330) | bevel(all,55,segs=4) | move(1670,400,520) | mat("heatpump",color=(0.26,0.30,0.33),metallic=0.72,roughness=0.4) | add(cyl(115,180,segs=36,axis=y) | move(1640,570,530) | mat("alloy",color=(0.55,0.60,0.66),metallic=0.94,roughness=0.22))
+
+# Cabin and luggage packaging.
+floor_cabin = box(2300,1450,55) | bevel(all,60,segs=3) | move(-250,0,420) | mat("carpet",color=(0.025,0.028,0.033),roughness=0.92)
+def seat(sy) = (box(540,500,135) | bevel(all,75,segs=5) | move(20,sy,585) | mat("seat",color=(0.07,0.075,0.085),roughness=0.68)) | add(box(150,500,570) | bevel(all,70,segs=5) | rot(0,-13,0) | move(-230,sy,875) | mat("seat",color=(0.07,0.075,0.085),roughness=0.68)) | add(box(155,300,175) | bevel(all,60,segs=4) | move(-300,sy,1210) | mat("seat",color=(0.07,0.075,0.085),roughness=0.68)) | add(box(70,330,18) | bevel(all,8,segs=2) | move(-305,sy,1190) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34))
+seat_driver = seat(405)
+seat_passenger = seat(-405)
+rear_seats = box(600,1270,150) | bevel(all,80,segs=5) | move(-1000,0,585) | mat("seat",color=(0.07,0.075,0.085),roughness=0.68) | add(box(160,1270,540) | bevel(all,75,segs=5) | rot(0,-14,0) | move(-1260,0,855) | mat("seat",color=(0.07,0.075,0.085),roughness=0.68)) | add([box(150,260,160) | bevel(all,50,segs=4) | move(-1330,sy,1180) | mat("seat",color=(0.07,0.075,0.085),roughness=0.68) for sy in [-430,0,430]])
+dashboard = box(390,1450,190) | bevel(all,75,segs=5) | move(640,0,930) | mat("dashboard",color=(0.045,0.050,0.058),roughness=0.65) | add(box(30,1120,55) | bevel(all,16,segs=3) | move(430,0,970) | mat("dash_wood",color=(0.32,0.20,0.11),roughness=0.52))
+center_screen = box(18,340,195) | bevel(all,14,segs=3) | move(420,0,1100) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34) | add(box(5,318,174) | move(409,0,1100) | mat("screen",color=(0.025,0.10,0.16),roughness=0.16,emissive=(0.015,0.07,0.12)))
+rear_screen = box(16,176,102) | bevel(all,12,segs=3) | move(-650,0,810) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34) | add(box(5,158,84) | move(-660,0,810) | mat("screen",color=(0.025,0.10,0.16),roughness=0.16,emissive=(0.015,0.07,0.12)))
+center_console = box(690,310,330) | bevel(all,75,segs=5) | move(-50,0,650) | mat("interior",color=(0.055,0.060,0.067),roughness=0.72) | add(box(310,260,18) | bevel(all,35,segs=3) | move(100,0,825) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34))
+steering_wheel = torus(178,19,segs=48,rings=12) | rot(0,72,0) | move(370,405,1040) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34) | add(box(22,250,32) | rot(0,0,0) | move(370,405,1040) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34)) | add(cyl(42,260,segs=32,axis=x) | rot(0,-18,0) | move(490,405,990) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34))
+frunk_tub = box(680,1120,360) | bevel(all,85,segs=5) | move(1550,0,620) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34) | shell(18,open_top=true)
+trunk_tub = box(650,1300,380) | bevel(all,85,segs=5) | move(-1790,0,650) | mat("satin_black",color=(0.018,0.023,0.030),metallic=0.25,roughness=0.34) | shell(18,open_top=true)
+front_plate = box(15,410,115) | bevel(all,12,segs=3) | move(2350,0,535) | mat("plate",color=(0.82,0.84,0.86),roughness=0.45)
+rear_plate = box(15,410,115) | bevel(all,12,segs=3) | move(-2350,0,570) | mat("plate",color=(0.82,0.84,0.86),roughness=0.45)

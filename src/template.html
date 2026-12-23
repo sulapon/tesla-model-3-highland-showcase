@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b10">
+  <meta name="description" content="Tesla Model 3 Highland 52 部件互動展示：原廠尺寸、點選零件、爆炸圖、車門開闔、車色與底盤透視。單檔離線版。">
+  <title>Tesla Model 3 Highland｜52 部件互動展示</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080b10'/%3E%3Cpath d='M12 16c12-5 28-5 40 0l-3 6c-10-3-22-3-34 0zm13 7h14l-7 31z' fill='%23e31937'/%3E%3C/svg%3E">
+  <style>__CSS__</style>
+</head>
+<body>
+  <canvas id="scene" aria-label="Tesla Model 3 Highland 互動 3D 模型。單指旋轉、雙指縮放、點擊車體選取部件。"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">T</div>
+      <div>
+        <p class="eyebrow">MILLIMETER-BASED INTERACTIVE STUDY</p>
+        <h1>Model 3 <span>Highland</span></h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="top-button" id="specsBtn" type="button">規格</button>
+      <button class="top-button" id="rotateBtn" type="button" aria-label="切換自動旋轉" aria-pressed="false">旋轉</button>
+      <button class="top-button" id="resetBtn" type="button">重設</button>
+    </div>
+  </header>
+
+  <div class="stats" aria-label="模型統計">
+    <span id="partCount">52 部件</span>
+    <span id="triangleCount">70,028 三角面</span>
+    <span>單檔離線</span>
+  </div>
+  <p class="gesture-hint">單指旋轉 · 雙指縮放 · 點擊選件</p>
+
+  <aside class="info-card" id="infoCard" aria-labelledby="partName" hidden>
+    <div class="info-head">
+      <div>
+        <span class="meta-line" id="partCategory"></span>
+        <h2 id="partName">部件</h2>
+      </div>
+      <button class="close-button" id="closeInfo" type="button" aria-label="關閉部件資訊">×</button>
+    </div>
+    <span class="badge est" id="partLevel"></span>
+    <p id="partDesc"></p>
+    <ul id="partSpecs"></ul>
+    <div class="info-actions">
+      <button class="primary" id="focusBtn" type="button">聚焦部件</button>
+      <button class="secondary" id="isolateBtn" type="button">隔離部件</button>
+    </div>
+  </aside>
+
+  <section class="explode-panel" id="explodePanel" aria-label="爆炸分解控制" hidden>
+    <label for="explodeRange">分解</label>
+    <input id="explodeRange" type="range" min="0" max="100" step="1" value="0">
+    <output id="explodeValue" for="explodeRange">0%</output>
+    <button id="closeExplode" type="button" aria-label="爆炸分解歸零">↺</button>
+  </section>
+
+  <nav class="toolbar" aria-label="3D 展示工具">
+    <button class="tool" id="partsBtn" type="button"><span class="tool-icon" aria-hidden="true">⬡</span><span>部件</span></button>
+    <button class="tool" id="explodeBtn" type="button"><span class="tool-icon" aria-hidden="true">↔</span><span>爆炸</span></button>
+    <button class="tool" id="doorBtn" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">◩</span><span>開門</span></button>
+    <button class="tool" id="colorBtn" type="button"><span class="tool-icon" aria-hidden="true">●</span><span>車色</span></button>
+    <button class="tool" id="viewBtn" type="button"><span class="tool-icon" aria-hidden="true">◉</span><span>視角</span></button>
+    <button class="tool" id="settingsBtn" type="button"><span class="tool-icon" aria-hidden="true">⚙</span><span>設定</span></button>
+  </nav>
+
+  <dialog id="partsDialog" closedby="any" aria-labelledby="partsTitle">
+    <div class="sheet">
+      <header class="sheet-head">
+        <h1 id="partsTitle">選擇部件</h1>
+        <form method="dialog"><button class="close-button" type="submit" autofocus aria-label="關閉部件清單">×</button></form>
+      </header>
+      <div class="sheet-body">
+        <label class="search-label"><span class="sr-only">搜尋部件</span><input id="partSearch" type="search" placeholder="搜尋：電池、車門、煞車…" autocomplete="off"></label>
+        <div class="chip-scroll" id="categoryChips" aria-label="部件分類"></div>
+        <div class="list-meta"><span>點選後自動聚焦</span><span id="resultCount">52 / 52 件</span></div>
+        <div class="parts-list" id="partsList"></div>
+        <p class="empty-state" id="emptyParts" hidden>找不到符合的部件</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="controlsDialog" closedby="any" aria-labelledby="controlsTitle">
+    <div class="sheet">
+      <header class="sheet-head">
+        <h1 id="controlsTitle">展示控制</h1>
+        <form method="dialog"><button class="close-button" type="submit" autofocus aria-label="關閉展示控制">×</button></form>
+      </header>
+      <div class="sheet-body">
+        <section class="control-section" id="colorSection">
+          <h2>車漆顏色</h2>
+          <p>即時變更所有車身鈑件的金屬漆材質。</p>
+          <div class="swatches">
+            <button class="swatch selected" type="button" data-paint="pearl" style="--swatch:#d1dbe2">珍珠白</button>
+            <button class="swatch" type="button" data-paint="red" style="--swatch:#9b0716">烈焰紅</button>
+            <button class="swatch" type="button" data-paint="blue" style="--swatch:#123d70">深海藍</button>
+            <button class="swatch" type="button" data-paint="black" style="--swatch:#11151b">純黑</button>
+            <button class="swatch" type="button" data-paint="silver" style="--swatch:#777f87">星空灰</button>
+          </div>
+        </section>
+        <section class="control-section" id="viewSection">
+          <h2>快速視角</h2>
+          <div class="view-grid">
+            <button type="button" data-view="home">經典斜視</button>
+            <button type="button" data-view="front">車頭</button>
+            <button type="button" data-view="side">車側</button>
+            <button type="button" data-view="rear">車尾</button>
+            <button type="button" data-view="top">俯視</button>
+            <button type="button" data-view="interior">座艙透視</button>
+            <button type="button" data-view="chassis">底盤透視</button>
+          </div>
+        </section>
+        <section class="control-section" id="motionSection">
+          <h2>開闔與顯示</h2>
+          <label class="switch-row"><span>前行李廂蓋<small>繞後側鉸鏈開啟</small></span><input id="hoodToggle" type="checkbox"></label>
+          <label class="switch-row"><span>後行李廂蓋<small>獨立開闔動畫</small></span><input id="trunkToggle" type="checkbox"></label>
+          <label class="switch-row"><span>全車透視<small>外觀幽靈化，查看內部布置</small></span><input id="xrayToggle" type="checkbox"></label>
+          <label class="switch-row"><span>燈組發光<small>頭燈、日行燈與尾燈</small></span><input id="lightsToggle" type="checkbox" checked></label>
+          <label class="switch-row"><span>原廠尺寸線<small>全長、含鏡總寬、總高與軸距</small></span><input id="dimensionsToggle" type="checkbox"></label>
+          <label class="switch-row"><span>自動環繞<small>點選部件時暫停</small></span><input id="rotateToggle" type="checkbox"></label>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="specsDialog" closedby="any" aria-labelledby="specsTitle">
+    <div class="sheet">
+      <header class="sheet-head">
+        <h1 id="specsTitle">原廠尺寸與資料來源</h1>
+        <form method="dialog"><button class="close-button" type="submit" autofocus aria-label="關閉規格資料">×</button></form>
+      </header>
+      <div class="sheet-body">
+        <p class="sheet-note">車體基準為 Model 3 Highland RWD／Long Range 共通外廓；底盤展示採 Long Range 雙馬達配置。Tesla 將下列數值標為近似值，會受選配與生產批次影響。</p>
+        <div class="spec-grid">
+          <div class="spec-item"><span>總長</span><strong>4,720 mm</strong></div>
+          <div class="spec-item"><span>車身寬（不含鏡）</span><strong>1,848 mm</strong></div>
+          <div class="spec-item"><span>含後視鏡總寬</span><strong>2,089 mm</strong></div>
+          <div class="spec-item"><span>總高</span><strong>1,442 mm</strong></div>
+          <div class="spec-item"><span>軸距</span><strong>2,875 mm</strong></div>
+          <div class="spec-item"><span>前／後輪距</span><strong>1,584 mm</strong></div>
+          <div class="spec-item"><span>前懸／後懸</span><strong>868／977 mm</strong></div>
+          <div class="spec-item"><span>離地高</span><strong>138 mm</strong></div>
+          <div class="spec-item"><span>前／後頭部空間</span><strong>1,023／961 mm</strong></div>
+          <div class="spec-item"><span>前／後腿部空間</span><strong>1,084／877 mm</strong></div>
+          <div class="spec-item"><span>前行李廂</span><strong>88 L</strong></div>
+          <div class="spec-item"><span>第二排後方</span><strong>594 L</strong></div>
+        </div>
+        <h2>18 吋輪胎與煞車</h2>
+        <ul class="source-list">
+          <li>輪圈 18 × 8.5J、ET38；輪胎 235/45R18；計算外徑 668.7 mm。</li>
+          <li>前通風碟直徑 320 mm、新品厚 25 mm；後通風碟直徑 335 mm、新品厚 20 mm。</li>
+          <li>前雙叉臂、後多連桿；單速固定檔減速比 9.03:1。</li>
+        </ul>
+        <h2>資料來源</h2>
+        <ul class="source-list">
+          <li><a href="https://www.tesla.cn/ownersmanual/model3/zh_cn/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html" target="_blank" rel="noopener noreferrer">Tesla 中國車主手冊：外觀、內部、載貨與重量尺寸</a></li>
+          <li><a href="https://www.tesla.cn/ownersmanual/model3/zh_cn/GUID-FDDB10EF-FFA9-46EB-B8CC-03614AE92B6B.html" target="_blank" rel="noopener noreferrer">Tesla 中國車主手冊：輪圈、輪胎與定位規格</a></li>
+          <li><a href="https://www.tesla.cn/ownersmanual/model3/zh_cn/GUID-E414862C-CFA1-4A0B-9548-BE21C32CAA58.html" target="_blank" rel="noopener noreferrer">Tesla 中國車主手冊：驅動、轉向、煞車、懸吊與電池子系統</a></li>
+          <li><a href="https://www.tesla.cn/ownersmanual/model3/zh_cn/GUID-8FA15856-1720-440F-838B-ACFBA8D7D608.html" target="_blank" rel="noopener noreferrer">Tesla 中國車主手冊：車輛電氣部件位置</a></li>
+        </ul>
+        <p class="disclaimer"><strong>還原界線：</strong>這是依公開資料建立的視覺互動模型，不是 Tesla 原廠工程 CAD。官方外廓、軸距、輪胎與煞車尺寸已對齊；未公開的鈑件曲面、內部殼體、線束與固定結構屬外觀推定。Performance 的 4,724 mm 車長、1,430 mm 車高與不同輪距沒有混入本模型。</p>
+        <p class="sheet-note">模型與 three.js 均已內嵌，離線可直接開啟；只有點擊上述原廠來源連結時才需要網路。</p>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="loading" id="loading" role="status" aria-live="polite">
+    <div class="loader-mark" aria-hidden="true">T</div>
+    <div class="loader-line" aria-hidden="true"></div>
+    <p id="loadText">正在載入離線 3D 引擎…</p>
+  </div>
+  <div class="sr-only" id="live" aria-live="polite"></div>
+  <noscript>此互動模型需要啟用 JavaScript 與 WebGL。</noscript>
+  <script>window.__GLB_BASE64__ = "__GLB_BASE64__";</script>
+  <script>__JS__</script>
+</body>
+</html>
